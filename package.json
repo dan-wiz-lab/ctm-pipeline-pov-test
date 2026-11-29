@@ -1,0 +1,7 @@
+{
+  "name": "danb-wiz-lab-test",
+  "version": "1.0.0",
+  "dependencies": {
+    "protobufjs": "6.11.2"
+  }
+}  
