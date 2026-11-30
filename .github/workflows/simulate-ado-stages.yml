@@ -1,0 +1,31 @@
+name: Simulate Azure Pipelines (Dev Audit vs Prod Block)
+on:
+  workflow_dispatch:
+
+jobs:
+  dev_stage_audit:
+    name: "1. Dev Stage (Audit Mode)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Wiz CLI
+        run: curl -Lo wizcli https://downloads.wiz.io/v1/wizcli/latest/wizcli-linux-amd64 && chmod +x wizcli
+      - name: Wiz CLI Scan (Dev Audit)
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli scan dir . --policies "Danb-CTM-Test-Build-Dev-Audit" --by-policy-hits AUDIT --tags env=dev
+
+  prod_stage_block:
+    name: "2. Prod Stage (Block Mode)"
+    needs: dev_stage_audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Wiz CLI
+        run: curl -Lo wizcli https://downloads.wiz.io/v1/wizcli/latest/wizcli-linux-amd64 && chmod +x wizcli
+      - name: Wiz CLI Scan (Prod Block)
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli scan dir . --policies "Danb-CTM-Test-Build-Prod-Block" --tags env=prod
